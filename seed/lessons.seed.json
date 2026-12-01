@@ -1,0 +1,636 @@
+[
+ {
+  "id": "silence-is-not-health",
+  "text": "Never read silence or an empty output as success. Why: tools write errors to stderr or exit 0 on a no-op, so a missing signal looks like health. Check: read the stream errors go to, and run the check once against a case built to fail to prove it can report failure.",
+  "rank": 3,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "outside-measurement-decides",
+  "text": "Settle a belief about your own work with a measurement or an independent judge, not your own read. Why: a confident internal answer stands in for a cheap external check, and the planner cannot see its own blind spot. Check: run the cheapest real test or have someone else judge before stating the conclusion.",
+  "rank": 3,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "measure-the-claimed-object",
+  "text": "Confirm what you measured is what you claim. Why: matching by a proxy (hash containment, a count, a stand-in double) measures the wrong object and passes. Check: match by true identity, and run the test against the real component; a fake that shares the bug proves nothing.",
+  "rank": 3,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "verify-output-not-the-run",
+  "text": "Read the result before reporting a step done. Why: a backgrounded or finished command is not a successful one; it may have exited non-zero or written nothing. Check: read the exit code, the produced id or file, and its content, then report what you saw.",
+  "rank": 2,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "probe-must-be-able-to-fail",
+  "text": "Treat a check that cannot fail as no evidence. Why: tests with loose doubles, always-true guards and happy-path probes stay green on broken code. Check: break the code on purpose, or feed the probe a known-bad input, and confirm it goes red before trusting green.",
+  "rank": 2,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "stale-record-needs-derivation",
+  "text": "Do not trust an open list, status note or predecessor claim without re-deriving it. Why: records go stale; most open items are often already done and a claimed impossibility may be wrong. Check: derive done-ness from the commit, file or live probe, and note when you last verified it.",
+  "rank": 1,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "derive-dont-invent",
+  "text": "Name a cause only after reading the record that shows it. Why: a plausible mechanism written as fact poisons later work and survives in docs. Check: for each causal claim, cite the log line, diff or output that supports it; if none exists, label it a guess.",
+  "rank": 1,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "review-a-fix-as-new-code",
+  "text": "Review your own fix to a review finding as brand new code. Why: knowing a defect class does not immunise you; each round of fixes tends to carry the next defect. Check: re-run the full review on the fix, and when a class keeps recurring, delete or bound the mechanism rather than add another guard.",
+  "rank": 2,
+  "mode": "always",
+  "keys": [],
+  "scope": "both"
+ },
+ {
+  "id": "replay-real-input",
+  "text": "Test against the real input through the real reader. Why: fixtures built from imagined shapes pass while real data breaks, so hundreds of green tests can miss an obvious failure. Check: replay a captured real transcript, payload or log through the production path and compare the output to what a user would see.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "fixture",
+   "mock",
+   "synthetic data",
+   "test passes",
+   "unit tests pass",
+   "tests pass",
+   "replay"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "build-general-let-repetition-earn",
+  "text": "Build the general shape first and let repetition earn special machinery. Why: hard-coding every case means new machinery for every new request, while a general form absorbs the next ask. Check: before adding code for a case, ask whether the next request would need code or only a configuration.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "hard-cod",
+   "hardcod",
+   "special case",
+   "new function for",
+   "add a flag for",
+   "one more option"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "handoff-carries-every-finding",
+  "text": "Copy every open finding into a handoff or summary. Why: a correct record that reaches no reader is not a record; later rounds often hold more findings than the summary names. Check: diff the handoff against the last round's raw output and confirm each item is listed or explicitly closed.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "hand-off",
+   "handoff",
+   "summary of findings",
+   "remaining issues",
+   "open items",
+   "carry forward",
+   "next session"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "fail-closed-rule-over-parser",
+  "text": "Replace a parser that keeps missing shapes with a fail-closed rule. Why: guards scoped to one symptom miss the class, so every review round finds another form the last parser dropped. Check: if two rounds in a row find a new variant, delete the parser and refuse anything not on an explicit allow list.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "regex",
+   "parse",
+   "parser",
+   "sanitiz",
+   "blocklist",
+   "denylist",
+   "quoting"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "read-the-unit-at-the-source",
+  "text": "Read a figure's unit and meaning at its source before reusing it. Why: a value derived for one quantity gets applied to another (cost versus tokens, bytes versus count, seconds versus ms). Check: find where the number is produced, read its label and docs, and convert explicitly before comparing.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "token budget",
+   "spend cap",
+   "rate limit",
+   "per second",
+   "millisecond",
+   "bytes",
+   "usage figure",
+   "unit of"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "check-pickup-claims-against-main",
+  "text": "Check a handoff's or issue's claims against the current main branch before building. Why: descriptions and artifacts drift; a task said to be unbuilt may already have landed. Check: grep the repo and log for the named feature, and read the file the claim cites, before writing code.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "not built",
+   "unbuilt",
+   "still to do",
+   "already implemented",
+   "not yet implemented",
+   "is this done"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "one-owner-per-derivation",
+  "text": "Read the owner's derivation; never write a second one. Why: two pieces of code computing one fact drift apart and then disagree on state. Check: before adding a computation, search for the existing one and import or call it; if two exist, route one through the other.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "recompute",
+   "duplicate logic",
+   "same calculation",
+   "computed twice",
+   "second implementation"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "relay-ambiguity-not-your-read",
+  "text": "Relay a person's words with their ambiguity intact. Why: forwarding your interpretation extends what they said, and a pronoun that decides who acts can send work to the wrong party. Check: quote the original; when an ambiguous word decides who acts or what is done, ask first.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "he said",
+   "she said",
+   "they said",
+   "told me to",
+   "relay",
+   "forward this",
+   "on behalf of"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "find-every-caller-before-delete",
+  "text": "Find all built or generated paths before deleting code. Why: a path-pattern grep misses callers that assemble the path at runtime, so a delete removes files something still needs. Check: grep for the symbol and the string parts, run the full build and tests, and inspect packaging manifests after the delete.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "rm -r",
+   "git rm",
+   "delete the",
+   "remove the module",
+   "dead code",
+   "retire",
+   "deprecate"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "scratch-apparatus-touches-real-environment",
+  "text": "Keep probes, test rigs and load generators away from real accounts, live apps and public remotes. Why: a scratch setup still reaches the real environment and can push, send, or saturate CPU. Check: use a local bare remote, stubs and injected clocks, and run heavy load in CI.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "stress",
+   "burner",
+   "busy-loop",
+   "busyloop",
+   "load test",
+   "git remote add",
+   "probe",
+   "sandbox",
+   "stand-in",
+   "standin"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "reachability-before-severity",
+  "text": "Judge a finding by whether its code path is reachable, then by severity. Why: a scary defect on an unreachable path buys nothing, while a small defect on a hot path matters. Check: trace a real call chain to the flagged line and note who calls it and with what inputs.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "severity",
+   "finding",
+   "vulnerab",
+   "reachab",
+   "high risk",
+   "critical bug"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "merged-is-not-running",
+  "text": "Do not call merged or built code live. Why: code on a main branch does not run until it is released, installed and loaded by the process that uses it. Check: query the running instance, installed version or deployed endpoint, and quote that, not the commit.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "merged",
+   "released",
+   "deployed",
+   "shipped",
+   "installed",
+   "live now",
+   "is it running"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "parser-informs-never-authorises",
+  "text": "Let an automated parser or classifier inform a human, never authorise an act. Why: its output can be wrong in shapes nobody anticipated, and a wrong authorisation is costly to undo. Check: any irreversible step must rest on an explicit approval or a deterministic rule, not a heuristic match on text.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "auto-approve",
+   "autoapprove",
+   "classifier",
+   "heuristic",
+   "allow list",
+   "allowlist",
+   "guess whether",
+   "infer permission"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "finding-is-signal-severity-is-noise",
+  "text": "Act on what a reviewer found, not the severity label. Why: severity labels vary between reviewers and models; the same defect gets HIGH from one and LOW from another. Check: judge each finding on its evidence and reachability, and fix real ones regardless of label.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "reviewer",
+   "code review",
+   "low severity",
+   "nitpick",
+   "lgtm",
+   "review round"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "invariant-fires-at-point-of-use",
+  "text": "Enforce an invariant where the value is used, not only where it is set. Why: a guard at the entry point is skipped by other paths, and a rule written in docs binds nobody. Check: find every call site that consumes the value and confirm the check runs there, or fail at use.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "invariant",
+   "validate",
+   "assert",
+   "precondition",
+   "guard clause",
+   "must always"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "measure-red-before-calling-it-flaky",
+  "text": "Measure a failing test before calling it flaky or pre-existing. Why: a red labelled old can hide a real defect that only shows on some inputs. Check: reproduce it on the base commit, loop it several times, and read the failing case's inputs before dismissing it.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "flaky",
+   "pre-existing",
+   "preexisting",
+   "unrelated failure",
+   "intermittent",
+   "known failure",
+   "retry the test"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "premise-moves-reread-the-decision",
+  "text": "Re-read a decision when a measurement moves its premise. Why: a decision is a guess dated at the time, and a conclusion reached through a false premise still fails later. Check: list the facts the decision rested on, re-measure them, and flag the decision as stale when any changed.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "we decided",
+   "decision was",
+   "as agreed",
+   "the plan was",
+   "per the design"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "hold-propagates-cheaper-than-go",
+  "text": "When unsure whether to proceed on shared state, pass the hold and not the go. Why: a stop message costs seconds to retract, while a go that reaches several parties cannot be recalled. Check: confirm in writing that every dependent party has the hold before resuming.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "hold off",
+   "on hold",
+   "pause the",
+   "unsure whether",
+   "not sure if",
+   "not sure whether",
+   "go-ahead"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "different-lineage-reviews-code",
+  "text": "Use a reviewer from a different model lineage for code that matters. Why: a model shares blind spots with its own family, and same-lineage agreement is weak evidence. Check: send the diff to a distinct model or tool and weigh its objections independently before merging.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "review this diff",
+   "review the diff",
+   "review this code",
+   "review the code",
+   "review this pr",
+   "review the pr",
+   "second opinion",
+   "adversarial review",
+   "audit the code",
+   "code review"
+  ],
+  "scope": "prompt"
+ },
+ {
+  "id": "shared-checkout-scope-git",
+  "text": "In a working tree others share, scope every commit to named paths and never run a bare checkout or reset --hard. Why: a bare commit takes the whole index, and reset reverts uncommitted state that is not yours. Check: use commit -- <paths>, reset --soft, and confirm HEAD moved to your subject.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "git commit",
+   "git reset --hard",
+   "git checkout ",
+   "git add -a",
+   "git add .",
+   "git stash"
+  ],
+  "scope": "tool"
+ },
+ {
+  "id": "never-hide-stderr-on-writes",
+  "text": "Never redirect stderr to /dev/null on a write, push or upload you will make claims about. Why: the refusal message is discarded and the command can still exit 0. Check: send stderr to a file, read it, and verify the remote or target actually changed.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "2>/dev/null",
+   "2> /dev/null",
+   ">/dev/null 2>&1",
+   "|| true"
+  ],
+  "scope": "tool"
+ },
+ {
+  "id": "run-a-failing-hook-standalone",
+  "text": "After editing a strict-mode shell script that a tool runs for you, run it standalone before relying on it. Why: under set -e a silent early exit can look like a deliberate refusal. Check: execute it directly with sample input and read its exit code.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "pre-commit",
+   "set -e",
+   "pipefail",
+   "git hook"
+  ],
+  "scope": "tool"
+ },
+ {
+  "id": "pgrep-self-matches-its-wrapper",
+  "text": "Do not wait-loop on pgrep -f with a pattern. Why: the shell tool wraps each command as a shell string, so the pattern matches its own wrapper and the loop never exits. Check: resolve the PID once with a bracketed pattern (grep [p]attern), then loop on that PID number.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "pgrep -f",
+   "pkill -f",
+   "while pgrep",
+   "while ! pgrep",
+   "wait for the process",
+   "until pgrep",
+   "until ! pgrep"
+  ],
+  "scope": "tool"
+ },
+ {
+  "id": "measure-the-real-constraint",
+  "text": "Limit the real constraint, not a proxy. Why: a round or item-count cap binds first and looks healthy while bytes, context and wall time are fine, and a count cap on unmeasured size hides growth. Check: log the real quantity (bytes, tokens, seconds) before changing a cap, and keep proxies as far-off backstops.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "max_rounds",
+   "max_items",
+   "max_tokens",
+   "max_notes",
+   "max rounds",
+   "item cap",
+   "raise the limit",
+   "cap the",
+   "truncate"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "no-hand-written-sandbox-profiles",
+  "text": "Never write ad-hoc sandbox profiles or syscall filters and run them on a live machine. Why: kernel-level filters can crash the host, and a hand-made one is not a safe experiment. Check: use an existing container or VM, and do not route around a rule that refuses these.",
+  "rank": 3,
+  "mode": "keyed",
+  "keys": [
+   "sandbox-exec",
+   "seatbelt",
+   "syscall",
+   "seccomp",
+   "deny syscall",
+   "allow syscall"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "close-the-loop-after-outward-action",
+  "text": "After an outward or irreversible action completes, update the record the same turn. Why: the artifact, the tracking item and the memory otherwise keep saying it has not happened, and the next session repeats or contradicts it. Check: stamp what actually went, close the tracking item, and correct any note now wrong.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "git push",
+   "gh pr merge",
+   "gh release",
+   "twine upload",
+   "npm publish",
+   "sendmail",
+   "send_mail",
+   "send-mail"
+  ],
+  "scope": "tool"
+ },
+ {
+  "id": "new-third-party-api-terms-first",
+  "text": "Before sending data to a new third-party API, read its data-use, retention and training terms and grep the payload for sensitive terms. Why: a free tier may keep and train on what you send indefinitely. Check: send only if terms exclude retention or the payload is synthetic by construction.",
+  "rank": 3,
+  "mode": "keyed",
+  "keys": [
+   "https://api.",
+   "curl http",
+   "requests.post",
+   "httpx.post",
+   "free tier"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "disabled-job-must-exit-nonzero",
+  "text": "A disabled or skipped job must exit non-zero, not print SKIP and exit 0. Why: an exit-0 stub hides a dead scheduled job, and re-enabling it later looks healthy. Check: before enabling a scheduled job, run it once, confirm the exit code, and make skip paths fail loudly.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "cron",
+   "launchd",
+   "scheduled job",
+   "re-enable",
+   "reenable",
+   "disabled job"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "load-average-decays",
+  "text": "Read load average together with the top CPU consumers. Why: the one-minute average stays high for minutes after a burst ended, so it reads saturated when nothing is running. Check: list processes by CPU; high load with nothing above ~15 percent is decay, high load with a real consumer at top is saturation.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "uptime",
+   "load average",
+   "high load",
+   "system is slow",
+   "cpu is pegged"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "date-and-session-every-denial",
+  "text": "Record a refusal or denial with who hit it and when, never as a bare standing fact. Why: an undated impossibility invites nobody to retry, and a list of failed approaches reads as proof even when it is not. Check: write 'refused on <date> by <who>', with the exact message.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "permission denied",
+   "not permitted",
+   "blocked by",
+   "refused",
+   "cannot be done",
+   "impossible"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "no-secrets-in-copies-and-process-lists",
+  "text": "Never keep secrets in process listings or scratch copies. Why: copying a whole working tree drags along untracked keystores and credential files, and ps with full arguments exposes passwords on a command line. Check: use git worktree for copies, and inspect processes with minimal columns such as pid, etime and ucomm.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "rsync",
+   "cp -r",
+   "cp -a",
+   "ps aux",
+   "ps -ef",
+   "ps -ww",
+   "pgrep -fl"
+  ],
+  "scope": "tool"
+ },
+ {
+  "id": "diff-launched-against-running",
+  "text": "When sweeping background workers, diff the launched set against the running set, and after a stop command still check the process. Why: grepping for active states hides workers that exited silently, and a stop can leave a stale entry. Check: compare the launch log to the live list and confirm the pid is gone.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "background agent",
+   "subagent",
+   "background worker",
+   "still running"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "holism-lives-at-the-integration-point",
+  "text": "Review the combined result, not only the parts. Why: parts that are each clean alone hide defects at their seams (a write outside a lock, a check one path skips). Check: run the full review over the integrated branch before calling parallel work done.",
+  "rank": 2,
+  "mode": "keyed",
+  "keys": [
+   "integration",
+   "merge the branches",
+   "combined branch",
+   "parallel lanes",
+   "each lane"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "bottleneck-moves-to-the-serial-stage",
+  "text": "When you add parallel workers, find the serial stage that now limits the whole. Why: the queue moves to the one step that cannot parallelise (landing, review, merge), and ready rows may already be built. Check: count what waits at the serial step and whether each ready item is unbuilt.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "more workers",
+   "more lanes",
+   "bottleneck",
+   "throughput",
+   "ready rows",
+   "queue is"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "report-carries-the-superseded-criterion",
+  "text": "Re-read a carried-forward report against the criterion now in force. Why: a status written under an old bar keeps that bar after the bar moved, and the claim stays 'true' to a standard nobody holds. Check: restate the current done-criterion and re-derive each claim against it before relaying.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "status report",
+   "as reported",
+   "previous report",
+   "changed the criteria",
+   "new criterion",
+   "updated criteria"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "product-fails-when-its-maker-would-not-use-it",
+  "text": "Use what you built as its real user would before calling it ready. Why: a thing can pass every check and still be one its maker would avoid; the checks measured the build, not the use. Check: do one real task with it end to end and write down what you would route around.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "ready to ship",
+   "good enough",
+   "dogfood",
+   "would you use",
+   "ship it"
+  ],
+  "scope": "both"
+ },
+ {
+  "id": "build-by-admission-not-subtraction",
+  "text": "Admit a component only when a named, measured need requires it; start from the smaller shape. Why: building everything and cutting later leaves residue and costs removal rounds, while additions with a reason stay small. Check: for each addition name the use that needs it now and the evidence; otherwise leave it out.",
+  "rank": 1,
+  "mode": "keyed",
+  "keys": [
+   "just in case",
+   "might need",
+   "future-proof",
+   "nice to have",
+   "while we are at it",
+   "add support for"
+  ],
+  "scope": "both"
+ }
+]

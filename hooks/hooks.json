@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {"hooks": [
+        {"type": "command", "timeout": 5, "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" SessionStart orient"},
+        {"type": "command", "timeout": 5, "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" SessionStart memory"}
+      ]}
+    ],
+    "UserPromptSubmit": [
+      {"hooks": [{"type": "command", "timeout": 5, "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" UserPromptSubmit"}]}
+    ],
+    "PreToolUse": [
+      {"hooks": [{"type": "command", "timeout": 5, "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" PreToolUse"}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "timeout": 5, "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" Stop"}]}
+    ]
+  }
+}
