@@ -38,8 +38,8 @@ CLONE=""
 LOCK=""
 LOCKED=0
 MUTATED=0
-# Set only when the run reaches its end. A shell error that exits with status 0 (an unset variable under set -u, with a
-# trap present, does) must not look like a success, so the trap below forces a nonzero status unless DONE is 1.
+# Set only when the run reaches its end. The trap below forces a nonzero status unless DONE is 1, whatever status the
+# shell exits with after an error.
 DONE=0
 
 die() { echo "publish: $*" >&2; exit 1; }
@@ -70,8 +70,7 @@ config_refusal() {
 # The next run starts from origin's main either way. Also drops the lock and the temp dir.
 cleanup() {
   status=$?
-  # A run that did not reach its end fails, even when the shell exited 0 (an unset variable under set -u, with a trap
-  # present, does). This comes before the reset, so the reset sees the failure.
+  # A run that did not reach its end fails, whatever status the shell exited with.
   if [ "$DONE" -ne 1 ] && [ "$status" -eq 0 ]; then
     status=1
   fi
@@ -219,8 +218,12 @@ fi
 
 [ "$(git -C "$CLONE" rev-parse --show-toplevel 2>/dev/null)" = "$CLONE" ] || refuse "the public path is not the top of its own clone"
 [ -d "$CLONE/.git" ] || refuse "the public clone's .git is a file (a worktree or submodule clone); use a plain clone"
-[ "$(git -C "$PRIVATE" rev-parse --path-format=absolute --git-common-dir)" != "$(git -C "$CLONE" rev-parse --path-format=absolute --git-common-dir)" ] || refuse "PRIVATE_REPO and the public clone share one git directory (the private repo is a linked worktree of the clone), so the reset would move the private main; give a separate clone"
-# The lock is taken before any clone check, so the checks and the mutation run under one lock.
+priv_common=$(git -C "$PRIVATE" rev-parse --path-format=absolute --git-common-dir) || die "could not find the git directory of $PRIVATE"
+clone_common=$(git -C "$CLONE" rev-parse --path-format=absolute --git-common-dir) || die "could not find the git directory of $CLONE"
+[ "$priv_common" != "$clone_common" ] || refuse "PRIVATE_REPO and the public clone share one git directory (the private repo is a linked worktree of the clone), so the reset would move the private main; give a separate clone"
+case "$PRIVATE" in "$CLONE"/*) refuse "PRIVATE_REPO is inside the public clone, and the run replaces the clone's contents, so it would delete the private repo" ;; esac
+case "$priv_common" in "$CLONE"/*) refuse "PRIVATE_REPO's git directory is inside the public clone, and the run replaces the clone's contents, so it would delete it" ;; esac
+# The lock guards the clone checks and the mutation.
 mkdir "$LOCK" 2>/dev/null || refuse "another publish holds $LOCK; remove it if no publish is running"
 LOCKED=1
 [ "$(git -C "$CLONE" remote get-url --all origin 2>/dev/null)" = "$PUBLIC_REMOTE" ] || refuse "origin's fetch URLs are not exactly $PUBLIC_REMOTE"
@@ -235,6 +238,28 @@ case "$rc" in
   1) ;;
   *) die "could not read core.filemode in the public clone (git config exit $rc)" ;;
 esac
+# The public-push guard is the global core.hooksPath, read in the clone's context. A push needs it to be an absolute
+# directory with an executable pre-push. The push sets that path on its own command line, so a hooksPath the clone sets
+# does not change which guard runs. A dry run pushes nothing, so it does not need the guard.
+if [ "$PUSH" -eq 1 ]; then
+  rc=0; guard=$(git -C "$CLONE" config --global --includes --get core.hooksPath 2>/dev/null) || rc=$?
+  case "$rc" in
+    0) ;;
+    1) refuse "no global core.hooksPath is set, so the public-push guard is not configured" ;;
+    *) die "could not read the global core.hooksPath (git config exit $rc)" ;;
+  esac
+  case "$guard" in /*) ;; *) refuse "the global core.hooksPath '$guard' is not an absolute path" ;; esac
+  [ -d "$guard" ] || refuse "the global core.hooksPath '$guard' is not a directory"
+  [ -f "$guard/pre-push" ] && [ -x "$guard/pre-push" ] || refuse "the global core.hooksPath '$guard' holds no executable pre-push file, so the guard would not run"
+  # The push runs a copy of the guard, taken now. The copy is outside the clone, so the clone replacement cannot delete it,
+  # and cp -L copies the file a link names, so a link into the clone cannot dangle at push time.
+  mkdir "$WORK/guard" || die "could not make the guard copy"
+  cp -L "$guard/pre-push" "$WORK/guard/pre-push" || die "could not copy the guard's pre-push"
+  chmod +x "$WORK/guard/pre-push"
+  # git skips a hook it cannot execute, so the copy must be executable where git will run it: a noexec TMPDIR fails here.
+  [ -x "$WORK/guard/pre-push" ] || die "the guard copy is not executable where TMPDIR points, so git would skip the hook"
+  guard="$WORK/guard"
+fi
 clone_attr=$(git -C "$CLONE" rev-parse --path-format=absolute --git-path info/attributes) || die "could not find info/attributes in $CLONE"
 if present "$clone_attr"; then
   refuse "the clone's info/attributes could change the committed bytes"
@@ -245,6 +270,8 @@ git -C "$CLONE" fetch -q origin main
 git -C "$CLONE" checkout -q -B main FETCH_HEAD
 find "$CLONE" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 tar -xf "$WORK/export.tar" -C "$CLONE"
+# Empty the index before the add: on a case-insensitive filesystem a case-only rename otherwise keeps the old name in the commit.
+git -C "$CLONE" read-tree --empty
 git -C "$CLONE" add -A -f
 TREE=$(git -C "$CLONE" write-tree)
 [ -z "$EXPECT" ] || [ "$EXPECT" = "$TREE" ] || refuse "the export tree is $TREE, not the reviewed $EXPECT; nothing was committed or pushed"
@@ -263,9 +290,9 @@ echo "publish: commit message:"
 git -C "$CLONE" log -1 --format=%B HEAD | sed 's/^/publish:   /'
 echo "publish: export tree $TREE"
 if [ "$PUSH" -eq 1 ]; then
-  # The push runs the clone's pre-push hook by design. On this machine the global core.hooksPath is the public-push guard.
-  # The commit above turns hooks off; the push does not.
-  git -C "$CLONE" push origin HEAD:main
+  # The push runs the copy of the public-push guard taken before the mutation, set on this command line so the clone cannot
+  # override it. The commit above turns hooks off; the push does not.
+  git -C "$CLONE" -c core.hooksPath="$guard" push origin HEAD:main
   echo "publish: pushed to origin main"
 else
   echo "publish: stopped before the push. Rerun with --push --expect $TREE after the owner's go on this update."
