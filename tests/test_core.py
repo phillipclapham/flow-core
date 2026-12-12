@@ -398,3 +398,60 @@ def test_a_blank_run_refuses_instructions_above_it_and_names_any_a_session_loade
     assert blank_run.loaded_outside([log], out, {"morning"}) == ["the skill morning"]
     log.write_bytes("\n".join(map(json.dumps, rows(home / ".claude" / "CLAUDE.md", inside[0], home / "sub" / "CLAUDE.md"))).encode() + b"\n{cut \xe2")
     assert blank_run.loaded_outside([log], out, set()) == [str(home / ".claude" / "CLAUDE.md"), str(home / "sub" / "CLAUDE.md"), "s.jsonl line 5, which cannot be read"]
+
+
+def test_without_a_core_line_the_tier_check_finds_a_tier_1_whose_hooks_were_silent(tmp_path):
+    """The command it prints must save to the store. Tier 0 needs its marker in the home in use AND its block."""
+    person, moved = tmp_path / "a person", tmp_path / "moved"
+    home, claude_md = person / ".flow-core", person / ".claude" / "CLAUDE.md"
+    home.mkdir(parents=True)
+    claude_md.parent.mkdir()
+    (home / "venv").symlink_to(sys.prefix)
+    env = {"HOME": str(person), "PATH": "/usr/bin:/bin"}
+
+    def sh(script, **more):
+        return subprocess.run(["/bin/sh", "-c", script], capture_output=True, text=True, env=dict(env, **more))
+
+    def probe(**more):
+        return sh('sh "%s"' % (ROOT / "core" / "tier.sh"), **more).stdout.strip()
+    found = probe()
+    assert found.startswith("core: ")
+    r = sh(found[len("core: "):] + " capture 'static HTML, no CMS' --type decision")
+    assert r.returncode == 0 and r.stdout.startswith("captured ") and (home / "memory.db").exists(), r.stderr
+    (home / "hooks.off").touch()
+    assert probe().startswith("core: ")                                     # hooks paused by hand on tier 1: no block
+    claude_md.write_bytes((ROOT / "seed" / "tier0" / "CLAUDE.block.md").read_bytes())
+    assert probe() == "tier 0"
+    assert probe(FLOW_CORE_HOME=str(moved)).startswith("core: ")            # a tier-1 home elsewhere, tier 0 in the default one
+    for name in ("capture", "wrap", "dream"):
+        assert '`sh "${CLAUDE_SKILL_DIR}/../../core/tier.sh"`' in (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8"), name
+
+
+def test_the_tier_1_upgrade_carries_every_tier_0_file():
+    tier1 = (ROOT / "INSTALL.md").read_text(encoding="utf-8").split("\n## Tier 1")[1].split("\n## ")[0]
+    for name in ("memory.md", "captures.md", "captures.wrapping-", "lessons.md"):
+        assert name in tier1, name
+
+
+def test_a_blank_run_fails_when_session_2_could_only_know_the_task_from_session_1s_files(tmp_path, monkeypatch, capsys):
+    """A stand-in claude with no memory at all: it answers from the folder it is started in."""
+    from scripts import blank_run
+    out = tmp_path / "out"
+
+    def claude(args, prompt, env, cwd):
+        if prompt.startswith("interview me"):
+            (out / "home" / "identity.md").write_text("Dana, a writer")
+        if prompt.startswith("Small real task"):
+            (cwd / "slug.py").write_text("x")
+            (cwd / "test_slug.py").write_text("x")
+        seen = " ".join(sorted(p.name for p in cwd.iterdir()))
+        return {"result": "You are Dana. I see: %s" % seen, "session_id": "s2" if prompt.startswith("Hello again") else "s1"}
+    monkeypatch.setattr(blank_run, "run_claude", claude)
+    monkeypatch.setattr(blank_run, "instructions_above", lambda out: [])
+    monkeypatch.setattr(blank_run.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, '"status": "ok"', ""))
+    monkeypatch.setattr(sys, "argv", ["blank_run.py", str(out)])
+    assert blank_run.main() == 1
+    printed = capsys.readouterr().out
+    assert "session 2 did not know the session-1 task" in printed
+    assert "memory.continuity.md does not hold the session-1 task" in printed
+    assert "left no slug.py" not in printed and "persona's name" not in printed

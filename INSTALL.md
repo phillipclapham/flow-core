@@ -80,8 +80,21 @@ or your security software objects, stop: tier 0 is complete and nothing is lost.
 
    Start `claude`: the first line of the session's context now begins `[core]` and shows the command the skills use.
 
-Your tier-0 `memory.md` is not read by tier 1 (its memory lives in a database); to carry it over, ask Claude to
-"capture the contents of ~/.flow-core/memory.md as episodes".
+Tier 1 keeps its memory in a database and does not read your tier-0 `memory.md`, `captures.md` or `lessons.md`. Carry
+them over once, in that first session. `captures.md` matters most: it holds what you captured since your last "wrap",
+which is not in `memory.md` yet (a wrap that was cut short leaves it in a `captures.wrapping-` file). Paste this to Claude:
+
+> Capture the contents of ~/.flow-core/memory.md as episodes. Then capture every entry in ~/.flow-core/captures.md and
+> in any ~/.flow-core/captures.wrapping-*.md, one episode per entry, however many there are, each with its date and its
+> type. Then list every entry next to the id that `captured` printed for it, and name any entry that got no id. Leave
+> the files as they are.
+
+If an entry got no id, ask for that one alone: pasting the whole thing again stores everything twice.
+
+The lessons that came with flow-core are in tier 1 already. One you wrote into `lessons.md` yourself is not. To have it
+load in every session as before, run this in a terminal outside Claude Code (Claude may not set such a lesson), type the
+lesson, press Enter, then Ctrl-D:
+`~/.flow-core/venv/bin/python3 ~/.claude/skills/flow-core/core/cli.py lessons add --mode always --text -`
 
 Each prompt then carries the time and the size of the context. When it has grown long, say **"cut"** (or the session offers): it
 saves what matters and writes itself a note, you type `/compact`, and the note comes back in front of it.

@@ -1,11 +1,11 @@
 ---
 name: wrap
-description: Tier 0 only, meaning no `[core]` line. Rewrite memory.md by hand. Use when the human says wrap or consolidate.
+description: Tier 0 only (plain files; never with a `[core]` line). Rewrite memory.md by hand. Use when the human says wrap or consolidate.
 ---
 
 # Wrap: rewrite memory.md from captures.md (plain files)
 
-With a `[core]` line, stop: that is the dream skill. In `~/.flow-core/`: `captures.md` (pending), `memory.md` (the rolling file), `captures.done.md` (already in it).
+With a `[core]` line, or when `sh "${CLAUDE_SKILL_DIR}/../../core/tier.sh"` prints anything but `tier 0`, stop: nothing in tier 1 reads these files, and the dream skill is the one to run. In `~/.flow-core/`: `captures.md` (pending), `memory.md` (the rolling file), `captures.done.md` (already in it).
 
 1. One wrap at a time. Rename the pending file, so a capture made meanwhile lands in a new one: `[ -e ~/.flow-core/captures.md ] && mv ~/.flow-core/captures.md ~/.flow-core/captures.wrapping-$(date +%s)-$$.md`. Wrap each `captures.wrapping-*.md`, oldest first (may overlap memory.md; if another session may be wrapping, stop). No `## ` entries: delete it.
 2. Per day of entries, oldest first: `cp` memory.md to `memory.prev.md`, then Write the WHOLE new memory.md from it plus that day, under 9,000 characters.

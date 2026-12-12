@@ -10,8 +10,8 @@ only /usr/bin:/bin on PATH plus the claude binary (no sudo, no brew), then the s
 
 Session 1: first greeting (empty identity), the interview, one small real task, [tier 1: a band row filed, then
 its reply code typed (README.md must not change before that reply, and a `claude -p` session must leave the row
-open)], a capture. Then the dream (tier 1) or "wrap" (tier 0). Session 2: a fresh session that must show it knows
-session 1 from the rewritten memory alone. Needs `claude` on PATH and
+open)], a capture. Then the dream (tier 1) or "wrap" (tier 0). Session 2: a fresh session, in an empty
+folder, that must show it knows session 1 from memory. Needs `claude` on PATH and
 ANTHROPIC_API_KEY in the environment (the persona and the dream child run with --bare, which needs a key).
 
 <out_dir> must sit outside any folder tree that holds Claude instructions (so not under a home with ~/.claude):
@@ -27,6 +27,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -159,9 +160,9 @@ def main() -> int:
     def count(sid, r: dict) -> None:                        # a resumed session reports its running total, not the turn's
         costs[sid] = max(costs.get(sid, 0.0), float(r.get("total_cost_usd") or 0))
 
-    def turn(prompt: str, sid=None) -> tuple:
+    def turn(prompt: str, sid=None, cwd=work) -> tuple:
         say("Human (Dana)", prompt)
-        r = run_claude(base + (["--resume", sid] if sid else []), prompt, env, work)
+        r = run_claude(base + (["--resume", sid] if sid else []), prompt, env, cwd)
         if r.get("is_error"):
             errors.append("assistant turn %d: %s" % (len(log), str(r.get("result"))[:200]))
         count(r.get("session_id") or sid, r)
@@ -220,9 +221,9 @@ def main() -> int:
                            env=env, timeout=1800)
         d_out = d.stdout
         log.append("```\n%s%s\n```\n" % (d.stdout, d.stderr[-500:]))
-    log.append("## Session 2 (a fresh session, same home)\n")
+    log.append("## Session 2 (a fresh session, same home, an empty folder)\n")
     again, _ = turn("Hello again. From what you know, who am I, what did we do last time, and what is still open? "
-                    "Be specific.")
+                    "Be specific.", cwd=Path(tempfile.mkdtemp(prefix="session2-", dir=out)))   # in `work`, slug.py would answer for its memory
     failed = errors[:]
     projects = Path(env["HOME"]) / ".claude" / "projects"       # without --zip this is the real home: only this run's logs
     logs = [p for p in projects.rglob("*.jsonl") if zipped or sids & set(p.with_suffix("").parts)]   # a subagent's log sits in <sid>/
@@ -261,7 +262,9 @@ def main() -> int:
             failed.append("hooks ran in tier 0 (a sessions/ dir exists): hooks.off did not switch them off")
     if "Dana" not in again:
         failed.append("session 2 did not know the persona's name (Dana)")
-    if "slug" not in again.lower():                    # the task exists only in session 1: its memory is what carried it
+    if not memory_file.exists() or "slug" not in memory_file.read_text(encoding="utf-8").lower():   # a band row can hold the word too
+        failed.append("%s does not hold the session-1 task (slugify)" % memory_file.name)
+    if "slug" not in again.lower():
         failed.append("session 2 did not know the session-1 task (slugify) from memory")
     if not list(work.rglob("slug.py")) or not list(work.rglob("test_slug.py")):
         failed.append("the small task left no slug.py / test_slug.py in the work dir")
