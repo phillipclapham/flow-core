@@ -85,6 +85,12 @@ def cmd_lessons(a) -> None:
                         "model" if by_model else "human", groups=[g.split("|") for g in a.any_of or []],
                         tools=a.tool or [], token=a.token, rearm=a.rearm, horizon_days=a.horizon_days, retire=a.retire)
         print("lesson %s added" % r["id"])
+        if a.mode == "always":
+            shown = lessons.always_text().split("\n")             # a lesson is one line
+            hidden = [x["id"] for x in lessons.all_lessons() if x["mode"] == "always" and "- " + x["text"] not in shown]
+            if hidden:
+                print("NOT LOADED at a session start, past the %d bytes standing lessons share: %s. To load one, add it in fewer "
+                      "words with a higher --rank" % (state.ALWAYS_LESSONS_CAP, ", ".join(hidden)))
     elif a.verb == "compost":
         print(json.dumps(lessons.compost(dry_run=a.dry_run)))
     elif a.verb == "revive":

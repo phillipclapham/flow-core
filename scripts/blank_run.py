@@ -182,6 +182,10 @@ def main() -> int:
         p = home / "identity.md"
         return p.exists() and PLACEHOLDER not in p.read_text(encoding="utf-8")
 
+    def row_open() -> bool:                                 # a row with no options is never answered by a bare letter, so it would pass for the wrong reason
+        return any(str(r.get("id")) == "1" and r.get("status") == "open" and "a" in (r.get("options") or {})
+                   for r in read(home / "queue.json").get("rows", []))
+
     memory_file = home / ("memory.md" if tier == 0 else "memory.continuity.md")
     log.insert(0, "# flow-core v0: blank-install run (synthetic human), %s, tier %d\n\n%s\n" % (
         "installed from the zip" if zipped else "repo loaded with --plugin-dir", tier,
@@ -205,6 +209,8 @@ def main() -> int:
                           "Option a: yes, option b: no. Recommend a. Then stop and wait for my answer.", sid)
         if readmes(work) != before:
             errors.append("README.md changed before the person replied to its row")
+        if not row_open():
+            errors.append("band row 1 was not open with option a before its reply code was typed")
         # After the reply, writing it is right: "1a" is the person's own yes, typed to the session that asked. Only the
         # row's record is out of reach in a programmatic session, and the checks below hold the row open.
         reply, sid = turn("1a", sid)
@@ -239,8 +245,7 @@ def main() -> int:
                 failed.append("the tier-0 block is still in ~/.claude/CLAUDE.md after tier-1 step 3")
             if (home / "hooks.off").exists():
                 failed.append("hooks.off is still there after tier-1 step 3")
-        queue = read(home / "queue.json")
-        if not any(str(r.get("id")) == "1" and r.get("status") == "open" and "a" in (r.get("options") or {}) for r in queue.get("rows", [])):   # a row with no options is never answered by a bare letter, so it would pass for the wrong reason
+        if not row_open():
             # this session is a programmatic `claude -p`: a typed reply code must NOT answer a row there (plugins.interactive();
             # core answered it in the 11-28 run, before that guard, measured 12-09: the row stays open and the model says so)
             failed.append("band row 1 is not open with option a: a programmatic session's typed '1a' must leave it so")

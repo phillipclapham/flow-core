@@ -18,7 +18,7 @@ END_OF_TEXT
 
 No line of it may equal the delimiter (the rest would run as shell).
 
-3. A session cannot run `/compact` on itself: tell the human it is saved and that `/compact` is theirs to type. If they do not, Claude Code's automatic compaction hands back the same carry.
+3. It is saved only when the command prints `carry saved:`. On `refused` nothing new was saved, and an earlier carry may come back instead: fix what it names and run it again, or use the tier 0 line below. A session cannot run `/compact` on itself: tell the human it is saved and that `/compact` is theirs to type. If they do not, Claude Code's automatic compaction hands back the same carry.
 
 After it, the session starts with `[core]` and the carry, word for word, with the time it was written (one too long for the space left is cut, and the line above it names the file that holds the whole). A later carry replaces it.
 

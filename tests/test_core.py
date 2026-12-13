@@ -423,6 +423,10 @@ def test_without_a_core_line_the_tier_check_finds_a_tier_1_whose_hooks_were_sile
     claude_md.write_bytes((ROOT / "seed" / "tier0" / "CLAUDE.block.md").read_bytes())
     assert probe() == "tier 0"
     assert probe(FLOW_CORE_HOME=str(moved)).startswith("core: ")            # a tier-1 home elsewhere, tier 0 in the default one
+    moved.mkdir(exist_ok=True)
+    (moved / "hooks.off").touch()
+    assert probe(FLOW_CORE_HOME=str(moved)).startswith("core: ")            # and paused by hand: the block never loads its files
+    assert probe(FLOW_CORE_HOME=str(home)) == "tier 0"
     for name in ("capture", "wrap", "dream"):
         assert '`sh "${CLAUDE_SKILL_DIR}/../../core/tier.sh"`' in (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8"), name
 
@@ -431,6 +435,20 @@ def test_the_tier_1_upgrade_carries_every_tier_0_file():
     tier1 = (ROOT / "INSTALL.md").read_text(encoding="utf-8").split("\n## Tier 1")[1].split("\n## ")[0]
     for name in ("memory.md", "captures.md", "captures.wrapping-", "lessons.md"):
         assert name in tier1, name
+
+
+def test_a_standing_lesson_past_the_budget_is_not_reported_as_loaded(tmp_path, monkeypatch, capsys):
+    from core import cli
+    monkeypatch.setenv("FLOW_CORE_HOME", str(tmp_path / "h"))
+    monkeypatch.delenv("CLAUDECODE", raising=False)
+    assert cli.main(["lessons", "add", "--mode", "always", "--text", "a" * 500]) == 0
+    assert "NOT LOADED" not in capsys.readouterr().out
+    for c in "bcde":
+        cli.main(["lessons", "add", "--mode", "always", "--text", c * 500])
+    capsys.readouterr()
+    cli.main(["lessons", "add", "--mode", "always", "--rank", "0", "--text", "a" * 490])      # the start of a loaded lesson's text
+    out = capsys.readouterr().out
+    assert lessons.all_lessons()[-1]["id"] in out.split("NOT LOADED")[1]
 
 
 def test_a_blank_run_fails_when_session_2_could_only_know_the_task_from_session_1s_files(tmp_path, monkeypatch, capsys):
@@ -453,5 +471,6 @@ def test_a_blank_run_fails_when_session_2_could_only_know_the_task_from_session_
     assert blank_run.main() == 1
     printed = capsys.readouterr().out
     assert "session 2 did not know the session-1 task" in printed
+    assert "before its reply code was typed" in printed                      # it filed no row
     assert "memory.continuity.md does not hold the session-1 task" in printed
     assert "left no slug.py" not in printed and "persona's name" not in printed

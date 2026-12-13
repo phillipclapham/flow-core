@@ -12,7 +12,7 @@ A band row is one decision, answer, fact or action only the human holds; the wor
 - Never answer for them. A typed code counts only once the hook says `answered row` (`claude -p` records none).
 - An answer is not the work done, and the answered row is gone from the open list: put unfinished follow-on on the board (`core board add --title`), or in a new row if they said "later".
 
-The board (`core board`) holds what the machine can do next; an item that comes to need the human becomes a band row.
+The board (`core board list`) holds what the machine can do next; an item that comes to need the human becomes a band row.
 
 The human's call, always a row before any action: money, messages in their name, deletion, anything outward, a one-way door. Inward, reversible work needs no row.
 

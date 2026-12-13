@@ -89,7 +89,8 @@ which is not in `memory.md` yet (a wrap that was cut short leaves it in a `captu
 > type. Then list every entry next to the id that `captured` printed for it, and name any entry that got no id. Leave
 > the files as they are.
 
-If an entry got no id, ask for that one alone: pasting the whole thing again stores everything twice.
+If an entry got no id, ask for that one alone: pasting the whole thing again stores everything twice. Captures you already
+wrapped stay in `captures.done.md`, a plain file tier 1 does not search: to look something up there, ask Claude to read it.
 
 The lessons that came with flow-core are in tier 1 already. One you wrote into `lessons.md` yourself is not. To have it
 load in every session as before, run this in a terminal outside Claude Code (Claude may not set such a lesson), type the
